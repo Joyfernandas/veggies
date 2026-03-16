@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshMart — Grocery & Meat Delivery App Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --green:#2ECC71;--green-dark:#27AE60;--green-light:#EAFAF1;
+  --red:#E74C3C;--red-light:#FDEDEC;
+  --orange:#F39C12;--blue:#3498DB;
+  --dark:#1A1A2E;--dark2:#16213E;
+  --gray:#8892A4;--gray-light:#F0F3F7;--gray-border:#E8ECF0;
+  --white:#fff;--shadow:0 4px 20px rgba(0,0,0,0.08);
+  --shadow-lg:0 8px 40px rgba(0,0,0,0.14);
+  --radius:16px;--radius-sm:10px;--radius-xs:8px;
+}
+body{font-family:'Poppins',sans-serif;background:#F0F3F7;min-height:100vh;overflow-x:hidden;}
+
+/* ===== LAYOUT ===== */
+.app-wrapper{display:flex;min-height:100vh;align-items:flex-start;justify-content:center;padding:30px 20px;gap:40px;flex-wrap:wrap;}
+.phone-container{position:sticky;top:30px;flex-shrink:0;}
+.phone-frame{
+  width:375px;height:780px;background:var(--white);border-radius:48px;
+  box-shadow:0 0 0 10px #1a1a2e,0 0 0 12px #333,0 30px 80px rgba(0,0,0,0.35);
+  overflow:hidden;position:relative;
+}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:130px;height:32px;background:#1a1a2e;border-radius:0 0 20px 20px;z-index:999;}
+.phone-screen{width:100%;height:100%;overflow:hidden;position:relative;}
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;display:none;background:var(--white);scroll-behavior:smooth;}
+.screen.active{display:block;}
+.screen::-webkit-scrollbar{display:none;}
+
+/* ===== TOP NAV ===== */
+.top-bar{position:sticky;top:0;z-index:100;background:var(--white);padding:48px 20px 12px;}
+.top-bar.transparent{background:transparent;position:absolute;width:100%;}
+.screen-title{font-size:18px;font-weight:700;color:var(--dark);}
+.back-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--dark);font-family:'Poppins',sans-serif;font-weight:600;font-size:14px;}
+.back-btn svg{width:20px;height:20px;}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{position:sticky;bottom:0;background:var(--white);border-top:1px solid var(--gray-border);display:flex;justify-content:space-around;padding:8px 0 20px;z-index:100;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 12px;transition:.2s;}
+.nav-item span{font-size:10px;font-weight:600;color:var(--gray);}
+.nav-item.active span{color:var(--green);}
+.nav-item svg{width:22px;height:22px;stroke:var(--gray);}
+.nav-item.active svg{stroke:var(--green);}
+.nav-icon-wrapper{position:relative;}
+.badge{position:absolute;top:-4px;right:-8px;background:var(--red);color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+/* ===== BUTTONS ===== */
+.btn-primary{background:var(--green);color:#fff;border:none;border-radius:14px;padding:15px 24px;font-family:'Poppins',sans-serif;font-weight:700;font-size:15px;cursor:pointer;width:100%;transition:.2s;letter-spacing:.3px;}
+.btn-primary:hover{background:var(--green-dark);transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--green);border:2px solid var(--green);border-radius:14px;padding:13px 24px;font-family:'Poppins',sans-serif;font-weight:700;font-size:15px;cursor:pointer;width:100%;transition:.2s;}
+.btn-secondary{background:var(--gray-light);color:var(--dark);border:none;border-radius:14px;padding:14px 24px;font-family:'Poppins',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:.2s;}
+.add-btn{background:var(--green);color:#fff;border:none;border-radius:10px;width:30px;height:30px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;transition:.2s;flex-shrink:0;}
+.add-btn:hover{background:var(--green-dark);transform:scale(1.05);}
+.qty-ctrl{display:flex;align-items:center;gap:8px;background:var(--green-light);border-radius:10px;padding:2px 6px;}
+.qty-ctrl button{background:none;border:none;color:var(--green-dark);font-size:18px;font-weight:700;cursor:pointer;width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
+.qty-ctrl span{font-weight:700;color:var(--green-dark);font-size:14px;min-width:18px;text-align:center;}
+
+/* ===== INPUTS ===== */
+.input-group{margin-bottom:16px;}
+.input-group label{display:block;font-size:12px;font-weight:600;color:var(--gray);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.input-field{width:100%;border:1.5px solid var(--gray-border);border-radius:12px;padding:13px 16px;font-family:'Poppins',sans-serif;font-size:14px;color:var(--dark);outline:none;transition:.2s;background:var(--white);}
+.input-field:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(46,204,113,.1);}
+.input-field::placeholder{color:#bbb;}
+.input-icon{position:relative;}
+.input-icon .input-field{padding-left:44px;}
+.input-icon svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--gray);}
+
+/* ===== SPLASH SCREEN ===== */
+#splash{background:linear-gradient(145deg,#1a3a2a 0%,#1a4a2f 40%,#0d3320 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;}
+.splash-logo{font-size:48px;margin-bottom:12px;}
+.splash-brand{font-size:34px;font-weight:900;color:#fff;letter-spacing:-1px;}
+.splash-brand span{color:var(--green);}
+.splash-tagline{color:rgba(255,255,255,.6);font-size:14px;font-weight:400;margin-top:6px;}
+.splash-wave{position:absolute;bottom:0;width:100%;opacity:.15;}
+.splash-loader{margin-top:60px;width:50px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden;}
+.splash-loader-bar{height:100%;background:var(--green);border-radius:2px;animation:load 2s ease-in-out infinite;}
+@keyframes load{0%{width:0}80%{width:100%}100%{width:100%}}
+
+/* ===== ONBOARDING ===== */
+.onboard-screen{min-height:100%;display:flex;flex-direction:column;padding:0 0 40px;}
+.onboard-img{height:340px;display:flex;align-items:center;justify-content:center;font-size:120px;position:relative;overflow:hidden;}
+.onboard-img.green{background:linear-gradient(145deg,#EAFAF1,#d5f5e3);}
+.onboard-img.red{background:linear-gradient(145deg,#FDEDEC,#fadbd8);}
+.onboard-img.blue{background:linear-gradient(145deg,#EBF5FB,#d6eaf8);}
+.onboard-dots{display:flex;gap:8px;justify-content:center;padding:20px 0;}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--gray-border);transition:.3s;}
+.dot.active{width:24px;background:var(--green);}
+.onboard-content{padding:0 28px;}
+.onboard-badge{background:var(--green-light);color:var(--green-dark);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px;}
+.onboard-title{font-size:26px;font-weight:800;color:var(--dark);line-height:1.25;margin-bottom:12px;}
+.onboard-desc{font-size:14px;color:var(--gray);line-height:1.65;margin-bottom:28px;}
+
+/* ===== AUTH SCREENS ===== */
+.auth-header{background:linear-gradient(135deg,var(--green),var(--green-dark));padding:50px 24px 60px;border-radius:0 0 36px 36px;position:relative;overflow:hidden;}
+.auth-header::before{content:'';position:absolute;width:200px;height:200px;background:rgba(255,255,255,.08);border-radius:50%;top:-60px;right:-40px;}
+.auth-header::after{content:'';position:absolute;width:120px;height:120px;background:rgba(255,255,255,.06);border-radius:50%;bottom:-30px;left:-20px;}
+.auth-header h2{font-size:26px;font-weight:800;color:#fff;margin-bottom:4px;position:relative;}
+.auth-header p{color:rgba(255,255,255,.75);font-size:13px;position:relative;}
+.auth-body{padding:28px 24px;margin-top:-20px;}
+.auth-card{background:var(--white);border-radius:24px;padding:24px;box-shadow:var(--shadow);}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--gray-border);}
+.divider span{font-size:12px;color:var(--gray);font-weight:500;}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--gray-border);border-radius:12px;padding:12px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;color:var(--dark);background:#fff;cursor:pointer;transition:.2s;width:100%;}
+.auth-link{text-align:center;margin-top:20px;font-size:13px;color:var(--gray);}
+.auth-link a{color:var(--green);font-weight:700;cursor:pointer;}
+
+/* ===== OTP ===== */
+.otp-inputs{display:flex;gap:12px;justify-content:center;margin:24px 0;}
+.otp-box{width:52px;height:58px;border:2px solid var(--gray-border);border-radius:12px;text-align:center;font-family:'Poppins',sans-serif;font-size:22px;font-weight:700;color:var(--dark);outline:none;}
+.otp-box:focus,.otp-box.filled{border-color:var(--green);background:var(--green-light);}
+
+/* ===== HOME ===== */
+.home-header{background:linear-gradient(135deg,var(--green),#27AE60);padding:46px 20px 20px;}
+.delivery-label{font-size:11px;color:rgba(255,255,255,.7);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.delivery-time{display:flex;align-items:center;gap:6px;margin:2px 0;}
+.delivery-time span{font-size:16px;font-weight:700;color:#fff;}
+.delivery-badge{background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;backdrop-filter:blur(10px);}
+.search-bar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:14px;padding:10px 16px;margin-top:14px;box-shadow:0 4px 16px rgba(0,0,0,.12);}
+.search-bar svg{width:18px;height:18px;stroke:var(--gray);}
+.search-bar input{flex:1;border:none;outline:none;font-family:'Poppins',sans-serif;font-size:13px;color:var(--dark);}
+.search-bar input::placeholder{color:var(--gray);}
+.filter-btn{background:var(--green);border:none;border-radius:10px;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.filter-btn svg{width:16px;height:16px;stroke:#fff;}
+
+/* Banner */
+.banner{margin:16px;border-radius:18px;overflow:hidden;position:relative;height:140px;background:linear-gradient(135deg,#1a3a2a,#2d5a3d);display:flex;align-items:center;padding:20px;}
+.banner-text h3{font-size:18px;font-weight:800;color:#fff;line-height:1.2;}
+.banner-text p{font-size:12px;color:rgba(255,255,255,.7);margin-top:4px;}
+.banner-badge{background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:8px;display:inline-block;margin-bottom:8px;}
+.banner-emoji{position:absolute;right:16px;font-size:72px;opacity:.85;}
+
+/* Categories */
+.section-header{display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin:16px 0 10px;}
+.section-header h3{font-size:16px;font-weight:700;color:var(--dark);}
+.see-all{font-size:12px;font-weight:600;color:var(--green);background:none;border:none;cursor:pointer;}
+.categories-scroll{display:flex;gap:12px;overflow-x:auto;padding:0 16px 8px;scroll-behavior:smooth;}
+.categories-scroll::-webkit-scrollbar{display:none;}
+.cat-card{flex-shrink:0;width:80px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
+.cat-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;transition:.2s;box-shadow:var(--shadow);}
+.cat-icon:hover{transform:translateY(-2px);}
+.cat-card span{font-size:11px;font-weight:600;color:var(--dark);text-align:center;}
+
+/* Product Cards */
+.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 16px;}
+.product-card{background:var(--white);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:.2s;}
+.product-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.product-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:54px;position:relative;}
+.product-img.green-bg{background:var(--green-light);}
+.product-img.red-bg{background:#fff3e0;}
+.product-img.blue-bg{background:#e8f4fd;}
+.product-info{padding:10px 10px 12px;}
+.product-name{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:2px;}
+.product-qty-label{font-size:11px;color:var(--gray);margin-bottom:8px;}
+.product-footer{display:flex;align-items:center;justify-content:space-between;}
+.product-price{font-size:15px;font-weight:800;color:var(--dark);}
+.product-price .original{font-size:11px;color:var(--gray);text-decoration:line-through;font-weight:400;margin-left:4px;}
+.discount-tag{background:var(--red-light);color:var(--red);font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px;margin-left:auto;margin-right:6px;}
+
+/* ===== CATEGORY SCREEN ===== */
+.cat-header{padding:46px 16px 16px;background:var(--white);}
+.cat-tabs{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;border-bottom:1px solid var(--gray-border);}
+.cat-tabs::-webkit-scrollbar{display:none;}
+.cat-tab{flex-shrink:0;padding:8px 16px;border-radius:20px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;border:1.5px solid var(--gray-border);background:var(--white);color:var(--gray);cursor:pointer;transition:.2s;}
+.cat-tab.active{background:var(--green);color:#fff;border-color:var(--green);}
+
+/* ===== PRODUCT DETAIL ===== */
+.product-detail-img{height:260px;display:flex;align-items:center;justify-content:center;font-size:120px;background:var(--green-light);border-radius:0 0 32px 32px;position:relative;}
+.detail-body{padding:20px;}
+.detail-title{font-size:22px;font-weight:800;color:var(--dark);margin-bottom:4px;}
+.detail-brand{font-size:13px;color:var(--gray);margin-bottom:12px;}
+.detail-price-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.detail-price{font-size:26px;font-weight:900;color:var(--dark);}
+.detail-original{font-size:16px;color:var(--gray);text-decoration:line-through;font-weight:400;}
+.detail-discount{background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px;}
+.detail-section{margin-bottom:16px;}
+.detail-section h4{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:6px;}
+.detail-section p{font-size:13px;color:var(--gray);line-height:1.6;}
+.info-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.info-pill{background:var(--gray-light);border-radius:8px;padding:6px 12px;font-size:11px;font-weight:600;color:var(--dark);}
+.qty-selector{display:flex;align-items:center;gap:16px;background:var(--gray-light);border-radius:14px;padding:8px 16px;margin-bottom:20px;}
+.qty-selector span{font-size:16px;font-weight:700;color:var(--dark);}
+.qty-selector button{background:var(--white);border:1.5px solid var(--gray-border);border-radius:10px;width:36px;height:36px;cursor:pointer;font-size:18px;font-weight:700;color:var(--dark);display:flex;align-items:center;justify-content:center;}
+.qty-selector .qty-btn-active{background:var(--green);color:#fff;border-color:var(--green);}
+
+/* ===== CART ===== */
+.cart-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--gray-border);}
+.cart-item-img{width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--green-light);flex-shrink:0;}
+.cart-item-info{flex:1;}
+.cart-item-name{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:2px;}
+.cart-item-size{font-size:11px;color:var(--gray);}
+.cart-item-price{font-size:15px;font-weight:800;color:var(--dark);}
+.cart-summary{margin:16px;background:var(--gray-light);border-radius:16px;padding:16px;}
+.summary-row{display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px;color:var(--gray);}
+.summary-row.total{border-top:1px solid var(--gray-border);padding-top:12px;margin-top:2px;font-size:16px;font-weight:800;color:var(--dark);}
+.savings-badge{background:var(--green-light);border-radius:10px;padding:10px 14px;margin:0 16px 12px;display:flex;align-items:center;gap:8px;}
+.savings-badge svg{width:18px;height:18px;stroke:var(--green-dark);}
+.savings-badge span{font-size:13px;font-weight:600;color:var(--green-dark);}
+
+/* ===== DELIVERY SLOT ===== */
+.slot-card{margin:12px 16px;border:2px solid var(--gray-border);border-radius:16px;overflow:hidden;}
+.slot-header{background:var(--gray-light);padding:12px 16px;font-size:13px;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:8px;}
+.slot-header svg{width:18px;height:18px;stroke:var(--green-dark);}
+.slot-option{display:flex;align-items:center;padding:14px 16px;border-top:1px solid var(--gray-border);cursor:pointer;transition:.15s;}
+.slot-option:hover{background:var(--green-light);}
+.slot-option.selected{background:var(--green-light);border-left:3px solid var(--green);}
+.slot-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray-border);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.slot-radio.selected{border-color:var(--green);background:var(--green);}
+.slot-radio.selected::after{content:'';width:8px;height:8px;background:#fff;border-radius:50%;}
+.slot-info{flex:1;margin-left:12px;}
+.slot-info strong{font-size:13px;font-weight:700;color:var(--dark);}
+.slot-info span{font-size:11px;color:var(--gray);display:block;}
+.slot-price{font-size:12px;font-weight:700;color:var(--green);}
+
+/* ===== ADDRESS ===== */
+.address-card{margin:0 16px 12px;border:2px solid var(--gray-border);border-radius:16px;padding:16px;cursor:pointer;transition:.2s;display:flex;align-items:flex-start;gap:12px;}
+.address-card.selected{border-color:var(--green);background:var(--green-light);}
+.address-icon{width:40px;height:40px;border-radius:12px;background:var(--gray-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.address-icon.selected{background:var(--green);}
+.address-icon svg{width:18px;height:18px;stroke:var(--gray);}
+.address-icon.selected svg{stroke:#fff;}
+.address-info strong{font-size:14px;font-weight:700;color:var(--dark);}
+.address-info p{font-size:12px;color:var(--gray);margin-top:2px;line-height:1.5;}
+.add-address-btn{margin:0 16px;border:2px dashed var(--gray-border);border-radius:16px;padding:16px;display:flex;align-items:center;gap:10px;background:none;cursor:pointer;width:calc(100% - 32px);font-family:'Poppins',sans-serif;}
+.add-address-btn span{font-size:13px;font-weight:600;color:var(--green);}
+
+/* ===== PAYMENT ===== */
+.payment-method{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--gray-border);cursor:pointer;gap:12px;}
+.payment-method.selected{background:var(--green-light);}
+.pay-icon{width:44px;height:44px;border-radius:12px;background:var(--gray-light);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.pay-info{flex:1;}
+.pay-info strong{font-size:14px;font-weight:700;color:var(--dark);}
+.pay-info span{font-size:11px;color:var(--gray);display:block;}
+.pay-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray-border);display:flex;align-items:center;justify-content:center;}
+.pay-check.selected{background:var(--green);border-color:var(--green);}
+.pay-check.selected::after{content:'✓';color:#fff;font-size:11px;font-weight:700;}
+.promo-input{display:flex;gap:8px;margin:0 16px;}
+.promo-input input{flex:1;border:1.5px solid var(--gray-border);border-radius:12px;padding:12px 14px;font-family:'Poppins',sans-serif;font-size:13px;outline:none;}
+.promo-input button{background:var(--green);color:#fff;border:none;border-radius:12px;padding:12px 18px;font-family:'Poppins',sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+
+/* ===== ORDER CONFIRMATION ===== */
+.confirm-screen{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;}
+.confirm-icon{width:100px;height:100px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;margin-bottom:24px;font-size:48px;animation:pop .5s ease;}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.confirm-screen h2{font-size:24px;font-weight:800;color:var(--dark);margin-bottom:8px;}
+.confirm-screen p{font-size:13px;color:var(--gray);line-height:1.65;margin-bottom:28px;}
+.confirm-slot-card{background:var(--green-light);border-radius:16px;padding:16px 20px;width:100%;margin-bottom:16px;border:1px solid rgba(46,204,113,.2);}
+.confirm-slot-card h4{font-size:14px;font-weight:700;color:var(--green-dark);margin-bottom:4px;}
+.confirm-slot-card p{font-size:13px;color:var(--green-dark);margin-bottom:0;}
+.order-id{background:var(--gray-light);border-radius:12px;padding:10px 16px;font-size:13px;color:var(--gray);margin-bottom:24px;font-weight:600;}
+.order-id span{color:var(--dark);font-weight:800;}
+
+/* ===== TRACKING ===== */
+.tracking-map{height:200px;background:linear-gradient(135deg,#d5e8d4,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--gray);position:relative;overflow:hidden;}
+.map-pin{font-size:36px;position:absolute;animation:bounce 1s infinite alternate;}
+@keyframes bounce{to{transform:translateY(-6px)}}
+.tracking-body{padding:20px 16px;}
+.progress-steps{position:relative;padding-left:28px;}
+.progress-steps::before{content:'';position:absolute;left:10px;top:10px;bottom:10px;width:2px;background:var(--gray-border);}
+.step{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px;position:relative;}
+.step-dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray-border);background:#fff;z-index:1;flex-shrink:0;position:absolute;left:-28px;display:flex;align-items:center;justify-content:center;}
+.step-dot.done{background:var(--green);border-color:var(--green);}
+.step-dot.done::after{content:'✓';color:#fff;font-size:10px;font-weight:700;}
+.step-dot.active{background:var(--white);border-color:var(--green);box-shadow:0 0 0 4px rgba(46,204,113,.2);}
+.step-dot.active::after{content:'';width:8px;height:8px;background:var(--green);border-radius:50%;}
+.step-info strong{font-size:13px;font-weight:700;color:var(--dark);}
+.step-info span{font-size:11px;color:var(--gray);display:block;margin-top:2px;}
+.rider-card{background:var(--white);border:1px solid var(--gray-border);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:16px;box-shadow:var(--shadow);}
+.rider-avatar{width:48px;height:48px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;font-weight:700;flex-shrink:0;}
+.rider-info strong{font-size:14px;font-weight:700;color:var(--dark);}
+.rider-info span{font-size:12px;color:var(--gray);}
+.rider-actions{margin-left:auto;display:flex;gap:8px;}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gray-border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.icon-btn svg{width:16px;height:16px;stroke:var(--dark);}
+
+/* ===== ORDER HISTORY ===== */
+.order-hist-card{margin:0 16px 12px;border:1px solid var(--gray-border);border-radius:16px;overflow:hidden;}
+.order-hist-header{padding:12px 14px;background:var(--gray-light);display:flex;align-items:center;justify-content:space-between;}
+.order-hist-header .order-num{font-size:12px;font-weight:700;color:var(--dark);}
+.order-hist-header .order-date{font-size:11px;color:var(--gray);}
+.status-tag{font-size:10px;font-weight:700;padding:3px 10px;border-radius:8px;}
+.status-tag.delivered{background:var(--green-light);color:var(--green-dark);}
+.status-tag.pending{background:#fff3cd;color:#856404;}
+.status-tag.cancelled{background:var(--red-light);color:var(--red);}
+.order-hist-items{padding:12px 14px;display:flex;align-items:center;gap:6px;}
+.order-hist-emoji{font-size:28px;}
+.order-hist-info{flex:1;}
+.order-hist-info strong{font-size:13px;font-weight:700;color:var(--dark);}
+.order-hist-info span{font-size:11px;color:var(--gray);display:block;}
+.order-hist-price{font-size:15px;font-weight:800;color:var(--dark);}
+.reorder-btn{background:var(--green-light);color:var(--green-dark);border:none;border-radius:10px;padding:6px 14px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;}
+.reorder-btn:hover{background:var(--green);color:#fff;}
+
+/* ===== FAVORITES ===== */
+.fav-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;}
+.fav-empty .emoji{font-size:64px;margin-bottom:16px;}
+
+/* ===== PROFILE ===== */
+.profile-header{background:linear-gradient(135deg,var(--green),var(--green-dark));padding:50px 20px 30px;text-align:center;}
+.avatar{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#fff;margin:0 auto 12px;border:3px solid rgba(255,255,255,.4);}
+.profile-name{font-size:20px;font-weight:800;color:#fff;}
+.profile-phone{font-size:13px;color:rgba(255,255,255,.7);}
+.profile-stats{display:flex;gap:1px;background:var(--gray-border);border-radius:16px;overflow:hidden;margin:16px;box-shadow:var(--shadow);}
+.stat-item{flex:1;background:var(--white);padding:14px 8px;text-align:center;}
+.stat-item strong{display:block;font-size:18px;font-weight:800;color:var(--dark);}
+.stat-item span{font-size:10px;color:var(--gray);font-weight:600;}
+.menu-item{display:flex;align-items:center;gap:14px;padding:15px 20px;border-bottom:1px solid var(--gray-border);cursor:pointer;}
+.menu-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;}
+.menu-item strong{font-size:14px;font-weight:600;color:var(--dark);flex:1;}
+.menu-item svg{width:16px;height:16px;stroke:var(--gray);}
+.menu-item .chevron{stroke:var(--gray);}
+
+/* ===== NOTIFICATIONS ===== */
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--gray-border);}
+.notif-item.unread{background:#f8fffe;}
+.notif-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.notif-icon.green{background:var(--green-light);}
+.notif-icon.red{background:var(--red-light);}
+.notif-icon.blue{background:#e8f4fd;}
+.notif-icon.orange{background:#fff3e0;}
+.notif-content strong{font-size:13px;font-weight:700;color:var(--dark);}
+.notif-content p{font-size:12px;color:var(--gray);margin-top:2px;line-height:1.5;}
+.notif-time{font-size:10px;color:var(--gray);margin-top:4px;font-weight:500;}
+.unread-dot{width:8px;height:8px;background:var(--green);border-radius:50%;margin-top:4px;flex-shrink:0;}
+
+/* ===== ADMIN DASHBOARD ===== */
+.admin-wrapper{flex:1;min-width:700px;max-width:900px;}
+.admin-toggle{background:var(--dark);color:#fff;border:none;border-radius:12px;padding:10px 20px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:16px;transition:.2s;}
+.admin-toggle:hover{background:#333;}
+.admin-panel{background:var(--white);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);}
+.admin-sidebar{background:var(--dark2);width:100%;display:flex;overflow-x:auto;padding:0;}
+.admin-sidebar::-webkit-scrollbar{display:none;}
+.admin-nav-item{flex-shrink:0;padding:14px 20px;color:rgba(255,255,255,.5);font-size:13px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;transition:.2s;white-space:nowrap;}
+.admin-nav-item.active{color:#fff;border-bottom-color:var(--green);}
+.admin-nav-item:hover{color:rgba(255,255,255,.85);}
+.admin-content{padding:24px;}
+.admin-content .admin-page{display:none;}
+.admin-content .admin-page.active{display:block;}
+
+/* Admin Dashboard */
+.admin-title{font-size:22px;font-weight:800;color:var(--dark);margin-bottom:6px;}
+.admin-subtitle{font-size:13px;color:var(--gray);margin-bottom:24px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{border-radius:16px;padding:16px;position:relative;overflow:hidden;}
+.stat-card.green{background:linear-gradient(135deg,#2ECC71,#27AE60);}
+.stat-card.red{background:linear-gradient(135deg,#E74C3C,#c0392b);}
+.stat-card.blue{background:linear-gradient(135deg,#3498DB,#2980B9);}
+.stat-card.orange{background:linear-gradient(135deg,#F39C12,#d68910);}
+.stat-card::after{content:'';position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.1);right:-20px;bottom:-20px;}
+.stat-card .stat-icon{font-size:28px;margin-bottom:8px;}
+.stat-card .stat-val{font-size:24px;font-weight:900;color:#fff;}
+.stat-card .stat-lbl{font-size:11px;color:rgba(255,255,255,.75);font-weight:600;margin-top:2px;}
+.stat-card .stat-chg{font-size:11px;color:rgba(255,255,255,.85);font-weight:600;margin-top:6px;}
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px;}
+.chart-box{border:1px solid var(--gray-border);border-radius:16px;padding:16px;}
+.chart-box h4{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:14px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:100px;}
+.bar{flex:1;border-radius:6px 6px 0 0;background:var(--green);opacity:.7;transition:.3s;cursor:pointer;position:relative;}
+.bar:hover{opacity:1;}
+.bar.accent{background:var(--red);}
+.bar-label{font-size:9px;color:var(--gray);text-align:center;margin-top:4px;font-weight:600;}
+.donut-chart{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:12px;}
+.donut{width:90px;height:90px;border-radius:50%;background:conic-gradient(var(--green) 0% 45%,var(--red) 45% 70%,var(--blue) 70% 85%,var(--orange) 85% 100%);position:relative;}
+.donut::after{content:'';position:absolute;inset:20px;background:#fff;border-radius:50%;}
+.legend{display:flex;flex-direction:column;gap:4px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--gray);font-weight:500;}
+.legend-dot{width:8px;height:8px;border-radius:50%;}
+
+/* Admin Table */
+table{width:100%;border-collapse:collapse;}
+table thead th{text-align:left;padding:10px 14px;font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;background:var(--gray-light);border-bottom:1px solid var(--gray-border);}
+table thead th:first-child{border-radius:10px 0 0 10px;}
+table thead th:last-child{border-radius:0 10px 10px 0;}
+table tbody tr{border-bottom:1px solid var(--gray-border);transition:.15s;cursor:pointer;}
+table tbody tr:hover{background:#f9fafb;}
+table tbody td{padding:12px 14px;font-size:12px;color:var(--dark);}
+.tbl-badge{padding:3px 10px;border-radius:8px;font-size:10px;font-weight:700;}
+.tbl-badge.delivered{background:var(--green-light);color:var(--green-dark);}
+.tbl-badge.pending{background:#fff3cd;color:#856404;}
+.tbl-badge.processing{background:#e8f4fd;color:#1a6fa8;}
+.tbl-badge.cancelled{background:var(--red-light);color:var(--red);}
+.admin-search{display:flex;align-items:center;gap:10px;background:var(--gray-light);border-radius:12px;padding:10px 14px;margin-bottom:16px;border:1.5px solid transparent;}
+.admin-search:focus-within{background:#fff;border-color:var(--green);}
+.admin-search svg{width:16px;height:16px;stroke:var(--gray);flex-shrink:0;}
+.admin-search input{flex:1;border:none;background:transparent;outline:none;font-family:'Poppins',sans-serif;font-size:13px;}
+.admin-actions{display:flex;gap:10px;margin-bottom:16px;}
+.admin-btn{background:var(--green);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+.admin-btn.outline{background:transparent;color:var(--green);border:1.5px solid var(--green);}
+.admin-btn.danger{background:var(--red);border-color:var(--red);color:#fff;}
+
+/* Product grid admin */
+.product-grid-admin{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.prod-admin-card{border:1px solid var(--gray-border);border-radius:14px;overflow:hidden;transition:.2s;}
+.prod-admin-card:hover{box-shadow:var(--shadow);}
+.prod-admin-img{height:80px;display:flex;align-items:center;justify-content:center;font-size:40px;}
+.prod-admin-body{padding:10px;}
+.prod-admin-body strong{font-size:13px;font-weight:700;color:var(--dark);display:block;}
+.prod-admin-body span{font-size:11px;color:var(--gray);}
+.prod-admin-footer{padding:8px 10px;border-top:1px solid var(--gray-border);display:flex;justify-content:space-between;align-items:center;}
+.stock-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.stock-badge.in{background:var(--green-light);color:var(--green-dark);}
+.stock-badge.low{background:#fff3cd;color:#856404;}
+.stock-badge.out{background:var(--red-light);color:var(--red);}
+
+/* Quantity Report */
+.report-box{border:1px solid var(--gray-border);border-radius:16px;overflow:hidden;margin-bottom:20px;}
+.report-header{background:linear-gradient(135deg,var(--green),var(--green-dark));padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.report-header h4{font-size:15px;font-weight:700;color:#fff;}
+.report-header span{font-size:12px;color:rgba(255,255,255,.75);}
+.report-body{padding:16px;}
+.report-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--gray-border);}
+.report-item:last-child{border-bottom:none;}
+.report-emoji{font-size:28px;width:40px;text-align:center;}
+.report-item-info{flex:1;}
+.report-item-info strong{font-size:13px;font-weight:700;color:var(--dark);}
+.report-item-info span{font-size:11px;color:var(--gray);}
+.report-qty{text-align:right;}
+.report-qty strong{font-size:16px;font-weight:800;color:var(--dark);}
+.report-qty span{font-size:11px;color:var(--gray);display:block;}
+.report-bar{height:6px;background:var(--gray-border);border-radius:3px;margin-top:6px;overflow:hidden;}
+.report-bar-fill{height:100%;background:var(--green);border-radius:3px;transition:.5s;}
+.report-summary-pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+.summary-pill{background:var(--gray-light);border-radius:10px;padding:10px 16px;text-align:center;flex:1;min-width:120px;}
+.summary-pill strong{display:block;font-size:18px;font-weight:800;color:var(--dark);}
+.summary-pill span{font-size:11px;color:var(--gray);font-weight:600;}
+
+/* Utility */
+.p16{padding:16px;}
+.mt8{margin-top:8px;}
+.mt16{margin-top:16px;}
+.mt20{margin-top:20px;}
+.mb16{margin-bottom:16px;}
+.text-center{text-align:center;}
+.text-gray{color:var(--gray);}
+.text-green{color:var(--green);}
+.text-red{color:var(--red);}
+.font-bold{font-weight:700;}
+.section-pad{padding:16px;}
+.flex-between{display:flex;justify-content:space-between;align-items:center;}
+.tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.tag.new{background:var(--green-light);color:var(--green-dark);}
+.tag.hot{background:var(--red-light);color:var(--red);}
+.tag.sale{background:#fff3e0;color:#d68910;}
+</style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <!-- Phone Simulator -->
+  <div class="phone-container">
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px;">
+        <button class="screen-tab active" onclick="showScreen('splash')">Splash</button>
+        <button class="screen-tab" onclick="showScreen('onboard1')">Onboard</button>
+        <button class="screen-tab" onclick="showScreen('login')">Login</button>
+        <button class="screen-tab" onclick="showScreen('signup')">Signup</button>
+        <button class="screen-tab" onclick="showScreen('otp')">OTP</button>
+        <button class="screen-tab" onclick="showScreen('home')">Home</button>
+        <button class="screen-tab" onclick="showScreen('category')">Category</button>
+        <button class="screen-tab" onclick="showScreen('product')">Product</button>
+        <button class="screen-tab" onclick="showScreen('cart')">Cart</button>
+        <button class="screen-tab" onclick="showScreen('slot')">Slot</button>
+        <button class="screen-tab" onclick="showScreen('address')">Address</button>
+        <button class="screen-tab" onclick="showScreen('payment')">Payment</button>
+        <button class="screen-tab" onclick="showScreen('confirm')">Confirm</button>
+        <button class="screen-tab" onclick="showScreen('tracking')">Track</button>
+        <button class="screen-tab" onclick="showScreen('history')">History</button>
+        <button class="screen-tab" onclick="showScreen('favorites')">Favs</button>
+        <button class="screen-tab" onclick="showScreen('profile')">Profile</button>
+        <button class="screen-tab" onclick="showScreen('notifs')">Notifs</button>
+      </div>
+    </div>
+    <style>
+      .screen-tab{background:#fff;border:1.5px solid #e0e0e0;border-radius:8px;padding:5px 10px;font-family:'Poppins',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:.15s;color:#555;}
+      .screen-tab.active{background:var(--green);color:#fff;border-color:var(--green);}
+      .screen-tab:hover:not(.active){border-color:var(--green);color:var(--green);}
+    </style>
+
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+
+        <!-- ===== SPLASH ===== -->
+        <div id="splash" class="screen active">
+          <div id="splash" style="background:linear-gradient(145deg,#0d3320 0%,#1a4a2f 50%,#0a2a18 100%);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+            <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(46,204,113,.08);top:-80px;right:-80px;"></div>
+            <div style="position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(46,204,113,.06);bottom:-40px;left:-40px;"></div>
+            <div style="font-size:72px;margin-bottom:10px;">🛒</div>
+            <div style="font-size:38px;font-weight:900;color:#fff;letter-spacing:-1px;">Fresh<span style="color:#2ECC71;">Mart</span></div>
+            <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:6px;font-weight:400;">Farm Fresh · Delivered Fast</div>
+            <div style="margin-top:64px;width:50px;height:5px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;">
+              <div style="height:100%;background:#2ECC71;border-radius:3px;animation:load 2s ease-in-out infinite;"></div>
+            </div>
+            <div style="position:absolute;bottom:40px;font-size:11px;color:rgba(255,255,255,.3);font-weight:500;">v2.1.0</div>
+          </div>
+        </div>
+
+        <!-- ===== ONBOARD 1 ===== -->
+        <div id="onboard1" class="screen">
+          <div class="onboard-screen">
+            <div class="onboard-img green"><span>🥦</span><span style="font-size:60px;margin-left:-16px;">🍅</span><span style="font-size:60px;margin-left:-16px;">🥕</span></div>
+            <div style="display:flex;gap:8px;justify-content:center;padding:20px 0;"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="onboard-content">
+              <div class="onboard-badge">🌿 Fresh Every Day</div>
+              <div class="onboard-title">Farm-to-Door Freshness</div>
+              <div class="onboard-desc">Get the freshest vegetables, fruits and groceries sourced directly from local farms. Quality guaranteed, every single order.</div>
+              <button class="btn-primary" onclick="showScreen('onboard2')">Next →</button>
+              <div style="text-align:center;margin-top:12px;"><button style="background:none;border:none;color:#8892A4;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;" onclick="showScreen('login')">Skip</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== ONBOARD 2 ===== -->
+        <div id="onboard2" class="screen">
+          <div class="onboard-screen">
+            <div class="onboard-img red"><span>🍗</span><span style="font-size:60px;margin-left:-16px;">🐟</span><span style="font-size:60px;margin-left:-16px;">🥩</span></div>
+            <div style="display:flex;gap:8px;justify-content:center;padding:20px 0;"><div class="dot"></div><div class="dot active"></div><div class="dot"></div></div>
+            <div class="onboard-content">
+              <div class="onboard-badge" style="background:#FDEDEC;color:#E74C3C;">🥩 Premium Cuts</div>
+              <div class="onboard-title">Premium Meat & Seafood</div>
+              <div class="onboard-desc">Order chicken, fish, beef and more. All our meats are cleaned, cut to your preference, and delivered fresh in hygienic packaging.</div>
+              <button class="btn-primary" onclick="showScreen('onboard3')">Next →</button>
+              <div style="text-align:center;margin-top:12px;"><button style="background:none;border:none;color:#8892A4;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;" onclick="showScreen('login')">Skip</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== ONBOARD 3 ===== -->
+        <div id="onboard3" class="screen">
+          <div class="onboard-screen">
+            <div class="onboard-img blue" style="flex-direction:column;gap:10px;">
+              <div style="font-size:52px;">⚡</div>
+              <div style="font-size:14px;font-weight:700;color:#2980B9;text-align:center;padding:0 30px;">Morning order → Evening delivery<br>Evening order → Next morning</div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:center;padding:20px 0;"><div class="dot"></div><div class="dot"></div><div class="dot active"></div></div>
+            <div class="onboard-content">
+              <div class="onboard-badge" style="background:#e8f4fd;color:#2980B9;">⚡ Lightning Fast</div>
+              <div class="onboard-title">Smart Same-Day Delivery</div>
+              <div class="onboard-desc">Order in the morning, get it by evening. Order in the evening, wake up to a fresh delivery. FreshMart works around your schedule.</div>
+              <button class="btn-primary" onclick="showScreen('login')">Get Started 🚀</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== LOGIN ===== -->
+        <div id="login" class="screen">
+          <div class="auth-header">
+            <div style="font-size:36px;margin-bottom:10px;">👋</div>
+            <h2>Welcome Back!</h2>
+            <p>Sign in to continue shopping</p>
+          </div>
+          <div class="auth-body">
+            <div class="auth-card">
+              <div class="input-group">
+                <label>Phone Number or Email</label>
+                <div class="input-icon">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke-width="2" stroke-linecap="round"/></svg>
+                  <input class="input-field" type="text" placeholder="+91 98765 43210">
+                </div>
+              </div>
+              <div class="input-group">
+                <label>Password</label>
+                <div class="input-icon">
+                  <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke-width="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-width="2" stroke-linecap="round"/></svg>
+                  <input class="input-field" type="password" placeholder="••••••••">
+                </div>
+              </div>
+              <div style="text-align:right;margin:-8px 0 16px;"><a style="font-size:12px;color:var(--green);font-weight:600;cursor:pointer;">Forgot Password?</a></div>
+              <button class="btn-primary" onclick="showScreen('home')">Sign In</button>
+              <div class="divider"><span>OR</span></div>
+              <button class="social-btn">
+                <span style="font-size:18px;">G</span> Continue with Google
+              </button>
+            </div>
+            <div class="auth-link">Don't have an account? <a onclick="showScreen('signup')">Sign Up</a></div>
+          </div>
+        </div>
+
+        <!-- ===== SIGNUP ===== -->
+        <div id="signup" class="screen">
+          <div class="auth-header" style="padding-top:46px;">
+            <div style="font-size:36px;margin-bottom:10px;">🌱</div>
+            <h2>Create Account</h2>
+            <p>Join thousands of happy customers</p>
+          </div>
+          <div class="auth-body">
+            <div class="auth-card">
+              <div class="input-group">
+                <label>Full Name</label>
+                <input class="input-field" type="text" placeholder="Ramesh Kumar">
+              </div>
+              <div class="input-group">
+                <label>Phone Number</label>
+                <input class="input-field" type="tel" placeholder="+91 98765 43210">
+              </div>
+              <div class="input-group">
+                <label>Email Address</label>
+                <input class="input-field" type="email" placeholder="ramesh@email.com">
+              </div>
+              <div class="input-group">
+                <label>Password</label>
+                <input class="input-field" type="password" placeholder="Create a strong password">
+              </div>
+              <button class="btn-primary" onclick="showScreen('otp')">Send OTP →</button>
+            </div>
+            <div class="auth-link">Already have an account? <a onclick="showScreen('login')">Sign In</a></div>
+          </div>
+        </div>
+
+        <!-- ===== OTP ===== -->
+        <div id="otp" class="screen">
+          <div class="auth-header">
+            <div style="font-size:36px;margin-bottom:10px;">📱</div>
+            <h2>Verify Phone</h2>
+            <p>Enter the 6-digit code sent to +91 98765 43210</p>
+          </div>
+          <div class="auth-body">
+            <div class="auth-card">
+              <div style="text-align:center;">
+                <div style="font-size:13px;color:var(--gray);margin-bottom:6px;">Enter verification code</div>
+                <div class="otp-inputs">
+                  <input class="otp-box filled" type="text" value="4" maxlength="1">
+                  <input class="otp-box filled" type="text" value="2" maxlength="1">
+                  <input class="otp-box filled" type="text" value="7" maxlength="1">
+                  <input class="otp-box" type="text" placeholder="·" maxlength="1">
+                  <input class="otp-box" type="text" placeholder="·" maxlength="1">
+                  <input class="otp-box" type="text" placeholder="·" maxlength="1">
+                </div>
+                <div style="font-size:12px;color:var(--gray);margin-bottom:20px;">Didn't receive? <a style="color:var(--green);font-weight:700;cursor:pointer;">Resend in 0:42</a></div>
+                <button class="btn-primary" onclick="showScreen('home')">Verify & Continue</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== HOME ===== -->
+        <div id="home" class="screen">
+          <div class="home-header">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+              <div>
+                <div class="delivery-label">📍 Delivering to</div>
+                <div class="delivery-time">
+                  <span>Adyar, Chennai</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="stroke:#fff;stroke-width:2.5;margin-left:2px;"><path d="M6 9l6 6 6-6"/></svg>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <div class="delivery-badge">⚡ 10 min</div>
+                <button style="background:rgba(255,255,255,.2);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="showScreen('notifs')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="search-bar" onclick="showScreen('category')">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" placeholder="Search vegetables, meat, grocery...">
+              <button class="filter-btn">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M7 12h10M10 18h4" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Banner -->
+          <div class="banner">
+            <div class="banner-text">
+              <div class="banner-badge">🔥 50% OFF</div>
+              <h3>Fresh Chicken<br>Today Only!</h3>
+              <p style="margin-top:8px;"><button style="background:#2ECC71;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;cursor:pointer;" onclick="showScreen('category')">Order Now →</button></p>
+            </div>
+            <div class="banner-emoji">🍗</div>
+          </div>
+
+          <!-- Categories -->
+          <div class="section-header"><h3>Shop by Category</h3><button class="see-all" onclick="showScreen('category')">See All</button></div>
+          <div class="categories-scroll">
+            <div class="cat-card" onclick="showScreen('category')"><div class="cat-icon" style="background:linear-gradient(135deg,#EAFAF1,#d5f5e3);">🥦</div><span>Veggies</span></div>
+            <div class="cat-card" onclick="showScreen('category')"><div class="cat-icon" style="background:linear-gradient(135deg,#FDEDEC,#fadbd8);">🍗</div><span>Chicken</span></div>
+            <div class="cat-card" onclick="showScreen('category')"><div class="cat-icon" style="background:linear-gradient(135deg,#e8f4fd,#d6eaf8);">🐟</div><span>Fish</span></div>
+            <div class="cat-card" onclick="showScreen('category')"><div class="cat-icon" style="background:linear-gradient(135deg,#fdf2e9,#fde8d8);">🥩</div><span>Beef</span></div>
+            <div class="cat-card" onclick="showScreen('category')"><div class="cat-icon" style="background:linear-gradient(135deg,#fdf9e3,#fcf3cf);">🍎</div><span>Fruits</span></div>
+            <div class="cat-card" onclick="showScreen('category')"><div class="cat-icon" style="background:linear-gradient(135deg,#f4ecf7,#e8daef);">🥛</div><span>Dairy</span></div>
+            <div class="cat-card" onclick="showScreen('category')"><div class="cat-icon" style="background:linear-gradient(135deg,#eafaf1,#d5f5e3);">🧄</div><span>Masala</span></div>
+            <div class="cat-card" onclick="showScreen('category')"><div class="cat-icon" style="background:linear-gradient(135deg,#fdf9e3,#fcf3cf);">🥚</div><span>Eggs</span></div>
+          </div>
+
+          <!-- Flash Sale -->
+          <div style="margin:8px 16px 0;background:linear-gradient(135deg,#1a3a2a,#0d3320);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:10px;">
+            <div>⚡</div>
+            <div style="flex:1;"><div style="font-size:12px;font-weight:700;color:#fff;">Flash Sale — Ends in</div><div style="font-size:11px;color:rgba(255,255,255,.6);">Limited time only</div></div>
+            <div style="background:#E74C3C;border-radius:8px;padding:6px 10px;font-size:14px;font-weight:800;color:#fff;letter-spacing:1px;" id="timer">02:34:17</div>
+          </div>
+
+          <!-- Fresh Vegetables -->
+          <div class="section-header" style="margin-top:16px;"><h3>🥦 Fresh Vegetables</h3><button class="see-all" onclick="showScreen('category')">See All</button></div>
+          <div class="products-grid">
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img green-bg">🥦<span class="tag new" style="position:absolute;top:8px;left:8px;">NEW</span></div>
+              <div class="product-info"><div class="product-name">Broccoli</div><div class="product-qty-label">500g</div><div class="product-footer"><div class="product-price">₹45<span class="original">₹60</span></div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img" style="background:#fff3e0;">🍅<span class="tag hot" style="position:absolute;top:8px;left:8px;">HOT</span></div>
+              <div class="product-info"><div class="product-name">Tomatoes</div><div class="product-qty-label">1 kg</div><div class="product-footer"><div class="product-price">₹38</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img blue-bg">🥕</div>
+              <div class="product-info"><div class="product-name">Carrots</div><div class="product-qty-label">500g</div><div class="product-footer"><div class="product-price">₹28<span class="original">₹35</span></div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img green-bg">🧅</div>
+              <div class="product-info"><div class="product-name">Onions</div><div class="product-qty-label">1 kg</div><div class="product-footer"><div class="product-price">₹22</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+          </div>
+
+          <!-- Meat Section -->
+          <div class="section-header"><h3>🍗 Fresh Meat & Fish</h3><button class="see-all" onclick="showScreen('category')">See All</button></div>
+          <div class="products-grid">
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img red-bg">🍗<span class="tag sale" style="position:absolute;top:8px;left:8px;">50%</span></div>
+              <div class="product-info"><div class="product-name">Chicken Breast</div><div class="product-qty-label">500g · Boneless</div><div class="product-footer"><div class="product-price">₹149<span class="original">₹299</span></div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img blue-bg">🐟</div>
+              <div class="product-info"><div class="product-name">Rohu Fish</div><div class="product-qty-label">500g · Cleaned</div><div class="product-footer"><div class="product-price">₹120</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+          </div>
+
+          <div class="bottom-nav">
+            <button class="nav-item active" onclick="showScreen('home')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-width="2"/><polyline points="9 22 9 12 15 12 15 22" stroke-width="2"/></svg></div><span>Home</span></button>
+            <button class="nav-item" onclick="showScreen('category')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg></div><span>Explore</span></button>
+            <button class="nav-item" onclick="showScreen('cart')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="21" r="1" stroke-width="2"/><circle cx="20" cy="21" r="1" stroke-width="2"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" stroke-width="2"/></svg><span class="badge">3</span></div><span>Cart</span></button>
+            <button class="nav-item" onclick="showScreen('favorites')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-width="2"/></svg></div><span>Fav</span></button>
+            <button class="nav-item" onclick="showScreen('profile')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-width="2"/><circle cx="12" cy="7" r="4" stroke-width="2"/></svg></div><span>Profile</span></button>
+          </div>
+        </div>
+
+        <!-- ===== CATEGORY ===== -->
+        <div id="category" class="screen">
+          <div class="top-bar" style="padding-bottom:0;">
+            <div class="flex-between" style="margin-bottom:12px;">
+              <button class="back-btn" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Browse</button>
+              <button style="background:none;border:none;cursor:pointer;" onclick="showScreen('cart')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A2E" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></button>
+            </div>
+            <div class="search-bar" style="background:var(--gray-light);box-shadow:none;margin-bottom:12px;">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" placeholder="Search in Chicken...">
+            </div>
+          </div>
+          <div class="cat-tabs">
+            <button class="cat-tab active">🍗 Chicken</button>
+            <button class="cat-tab">🐟 Fish</button>
+            <button class="cat-tab">🥩 Beef</button>
+            <button class="cat-tab">🥦 Veggies</button>
+            <button class="cat-tab">🍎 Fruits</button>
+            <button class="cat-tab">🥛 Dairy</button>
+          </div>
+          <div class="products-grid" style="margin-top:12px;">
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img red-bg">🍗<span class="tag sale" style="position:absolute;top:8px;left:8px;">50%</span></div>
+              <div class="product-info"><div class="product-name">Chicken Breast</div><div class="product-qty-label">500g · Boneless</div><div class="product-footer"><div class="product-price">₹149<span class="original">₹299</span></div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img red-bg">🍖</div>
+              <div class="product-info"><div class="product-name">Chicken Legs</div><div class="product-qty-label">500g · With bone</div><div class="product-footer"><div class="product-price">₹120</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img" style="background:#fff3e0;">🍗<span style="font-size:30px;margin-left:-10px;">🌿</span></div>
+              <div class="product-info"><div class="product-name">Country Chicken</div><div class="product-qty-label">500g · Full cut</div><div class="product-footer"><div class="product-price">₹220</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img red-bg">🥚</div>
+              <div class="product-info"><div class="product-name">Chicken Wings</div><div class="product-qty-label">500g · Marinated</div><div class="product-footer"><div class="product-price">₹179<span class="original">₹220</span></div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img" style="background:#fde8d8;">🍗</div>
+              <div class="product-info"><div class="product-name">Chicken Thighs</div><div class="product-qty-label">500g · Skinless</div><div class="product-footer"><div class="product-price">₹158</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img red-bg">🍖<span class="tag new" style="position:absolute;top:8px;left:8px;">NEW</span></div>
+              <div class="product-info"><div class="product-name">Chicken Keema</div><div class="product-qty-label">250g · Minced</div><div class="product-footer"><div class="product-price">₹95</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+          </div>
+
+          <!-- Floating cart bar -->
+          <div style="position:sticky;bottom:0;background:var(--white);border-top:1px solid var(--gray-border);padding:12px 16px 24px;">
+            <button class="btn-primary" onclick="showScreen('cart')">🛒 View Cart (3 items) · ₹418</button>
+          </div>
+        </div>
+
+        <!-- ===== PRODUCT DETAIL ===== -->
+        <div id="product" class="screen">
+          <div style="position:relative;">
+            <div style="position:absolute;top:46px;left:16px;z-index:10;">
+              <button style="background:rgba(255,255,255,.9);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);" onclick="showScreen('category')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A2E" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div style="position:absolute;top:46px;right:16px;z-index:10;">
+              <button style="background:rgba(255,255,255,.9);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E74C3C" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-width="2" fill="#FDEDEC"/></svg>
+              </button>
+            </div>
+            <div class="product-detail-img">🍗</div>
+          </div>
+          <div class="detail-body">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+              <div>
+                <div class="detail-title">Chicken Breast</div>
+                <div class="detail-brand">FreshMart Premium · Boneless</div>
+              </div>
+              <div class="tag sale" style="font-size:12px;padding:4px 10px;">50% OFF</div>
+            </div>
+            <div class="detail-price-row">
+              <div class="detail-price">₹149</div>
+              <div class="detail-original">₹299</div>
+              <div class="detail-discount">You save ₹150!</div>
+            </div>
+            <div class="info-pills" style="margin-bottom:16px;">
+              <div class="info-pill">🌿 Farm Raised</div>
+              <div class="info-pill">❄️ Never Frozen</div>
+              <div class="info-pill">⭐ Premium</div>
+            </div>
+            <div class="detail-section">
+              <h4>Select Quantity</h4>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button style="border:2px solid var(--green);background:var(--green-light);color:var(--green-dark);border-radius:10px;padding:8px 14px;font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">250g · ₹75</button>
+                <button style="border:2px solid var(--green);background:var(--green);color:#fff;border-radius:10px;padding:8px 14px;font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">500g · ₹149</button>
+                <button style="border:2px solid var(--gray-border);color:var(--gray);border-radius:10px;padding:8px 14px;font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;cursor:pointer;background:var(--white);">1kg · ₹280</button>
+              </div>
+            </div>
+            <div class="detail-section">
+              <h4>About this product</h4>
+              <p>Premium boneless chicken breast, sourced from free-range farms. Cleaned, trimmed and packed in hygienic food-grade packaging. Ready to cook.</p>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;margin-bottom:24px;">
+              <div style="display:flex;align-items:center;gap:10px;background:var(--gray-light);border-radius:12px;padding:8px 12px;">
+                <button style="background:#fff;border:1.5px solid var(--gray-border);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;">−</button>
+                <span style="font-size:16px;font-weight:800;color:var(--dark);min-width:24px;text-align:center;">2</span>
+                <button style="background:var(--green);border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;">+</button>
+              </div>
+              <button class="btn-primary" style="flex:1;" onclick="showScreen('cart')">Add to Cart · ₹298</button>
+            </div>
+
+            <!-- Delivery info -->
+            <div style="background:var(--green-light);border-radius:14px;padding:14px;border:1px solid rgba(46,204,113,.2);">
+              <div style="font-size:13px;font-weight:700;color:var(--green-dark);margin-bottom:8px;">⚡ Delivery Schedule</div>
+              <div style="display:flex;gap:8px;">
+                <div style="flex:1;background:#fff;border-radius:10px;padding:10px;text-align:center;">
+                  <div style="font-size:18px;margin-bottom:4px;">🌅</div>
+                  <div style="font-size:11px;font-weight:700;color:var(--dark);">Morning Order</div>
+                  <div style="font-size:10px;color:var(--gray);">→ Evening Delivery</div>
+                </div>
+                <div style="flex:1;background:#fff;border-radius:10px;padding:10px;text-align:center;">
+                  <div style="font-size:18px;margin-bottom:4px;">🌆</div>
+                  <div style="font-size:11px;font-weight:700;color:var(--dark);">Evening Order</div>
+                  <div style="font-size:10px;color:var(--gray);">→ Next Morning</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CART ===== -->
+        <div id="cart" class="screen">
+          <div class="top-bar">
+            <div class="flex-between">
+              <button class="back-btn" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>My Cart</button>
+              <button style="background:none;border:none;color:var(--red);font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;cursor:pointer;">Clear All</button>
+            </div>
+          </div>
+          <div class="savings-badge">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-width="2"/></svg>
+            <span>You're saving ₹150 on this order! 🎉</span>
+          </div>
+          <div class="cart-item">
+            <div class="cart-item-img">🍗</div>
+            <div class="cart-item-info">
+              <div class="cart-item-name">Chicken Breast</div>
+              <div class="cart-item-size">500g · Boneless</div>
+              <div class="cart-item-price">₹149</div>
+            </div>
+            <div class="qty-ctrl"><button>−</button><span>2</span><button>+</button></div>
+          </div>
+          <div class="cart-item">
+            <div class="cart-item-img" style="background:#eafaf1;">🥦</div>
+            <div class="cart-item-info">
+              <div class="cart-item-name">Broccoli</div>
+              <div class="cart-item-size">500g · Fresh</div>
+              <div class="cart-item-price">₹45</div>
+            </div>
+            <div class="qty-ctrl"><button>−</button><span>1</span><button>+</button></div>
+          </div>
+          <div class="cart-item">
+            <div class="cart-item-img" style="background:#e8f4fd;">🐟</div>
+            <div class="cart-item-info">
+              <div class="cart-item-name">Rohu Fish</div>
+              <div class="cart-item-size">500g · Cleaned</div>
+              <div class="cart-item-price">₹120</div>
+            </div>
+            <div class="qty-ctrl"><button>−</button><span>1</span><button>+</button></div>
+          </div>
+
+          <!-- Also bought -->
+          <div class="section-header" style="margin-top:8px;"><h3 style="font-size:14px;">You might also need</h3></div>
+          <div style="display:flex;gap:10px;padding:0 16px;overflow-x:auto;">
+            <div style="flex-shrink:0;border:1px solid var(--gray-border);border-radius:12px;padding:10px;width:100px;text-align:center;">
+              <div style="font-size:30px;">🧄</div>
+              <div style="font-size:11px;font-weight:600;color:var(--dark);margin:4px 0 6px;">Garlic</div>
+              <button style="background:var(--green);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;cursor:pointer;">+Add</button>
+            </div>
+            <div style="flex-shrink:0;border:1px solid var(--gray-border);border-radius:12px;padding:10px;width:100px;text-align:center;">
+              <div style="font-size:30px;">🫚</div>
+              <div style="font-size:11px;font-weight:600;color:var(--dark);margin:4px 0 6px;">Oil</div>
+              <button style="background:var(--green);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;cursor:pointer;">+Add</button>
+            </div>
+            <div style="flex-shrink:0;border:1px solid var(--gray-border);border-radius:12px;padding:10px;width:100px;text-align:center;">
+              <div style="font-size:30px;">🫙</div>
+              <div style="font-size:11px;font-weight:600;color:var(--dark);margin:4px 0 6px;">Masala</div>
+              <button style="background:var(--green);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-family:'Poppins',sans-serif;font-size:10px;font-weight:700;cursor:pointer;">+Add</button>
+            </div>
+          </div>
+
+          <div class="cart-summary">
+            <div class="summary-row"><span>Subtotal (4 items)</span><span>₹463</span></div>
+            <div class="summary-row"><span>Discount</span><span style="color:var(--green);">−₹150</span></div>
+            <div class="summary-row"><span>Delivery fee</span><span style="color:var(--green);">FREE</span></div>
+            <div class="summary-row" style="font-size:11px;"><span>Taxes & fees</span><span>₹15</span></div>
+            <div class="summary-row total"><span>Total</span><span>₹328</span></div>
+          </div>
+          <div style="padding:0 16px 24px;">
+            <button class="btn-primary" onclick="showScreen('slot')">Proceed to Checkout →</button>
+          </div>
+        </div>
+
+        <!-- ===== DELIVERY SLOT ===== -->
+        <div id="slot" class="screen">
+          <div class="top-bar">
+            <button class="back-btn" onclick="showScreen('cart')"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Select Delivery Slot</button>
+          </div>
+          <div style="padding:0 16px;font-size:13px;color:var(--gray);margin-bottom:16px;">When would you like your order delivered?</div>
+
+          <div style="margin:0 16px 12px;background:var(--green-light);border-radius:12px;padding:12px 14px;border:1px solid rgba(46,204,113,.2);">
+            <div style="font-size:12px;font-weight:700;color:var(--green-dark);">⚡ Smart Delivery Logic</div>
+            <div style="font-size:11px;color:var(--green-dark);margin-top:4px;opacity:.8;">Morning orders → Evening | Evening orders → Next Morning</div>
+          </div>
+
+          <div class="slot-card">
+            <div class="slot-header"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke-width="2"/></svg>Today — Evening Delivery</div>
+            <div class="slot-option selected" onclick="selectSlot(this)">
+              <div class="slot-radio selected"></div>
+              <div class="slot-info"><strong>6:00 PM – 8:00 PM</strong><span>Most popular · On-time guaranteed</span></div>
+              <div class="slot-price">FREE</div>
+            </div>
+            <div class="slot-option" onclick="selectSlot(this)">
+              <div class="slot-radio"></div>
+              <div class="slot-info"><strong>8:00 PM – 10:00 PM</strong><span>Available</span></div>
+              <div class="slot-price">FREE</div>
+            </div>
+          </div>
+
+          <div class="slot-card">
+            <div class="slot-header"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke-width="2"/></svg>Tomorrow — Morning Delivery</div>
+            <div class="slot-option" onclick="selectSlot(this)">
+              <div class="slot-radio"></div>
+              <div class="slot-info"><strong>6:00 AM – 8:00 AM</strong><span>Early bird slot</span></div>
+              <div class="slot-price">FREE</div>
+            </div>
+            <div class="slot-option" onclick="selectSlot(this)">
+              <div class="slot-radio"></div>
+              <div class="slot-info"><strong>8:00 AM – 10:00 AM</strong><span>Recommended for freshness</span></div>
+              <div class="slot-price">FREE</div>
+            </div>
+            <div class="slot-option" onclick="selectSlot(this)">
+              <div class="slot-radio"></div>
+              <div class="slot-info"><strong>10:00 AM – 12:00 PM</strong><span>Available</span></div>
+              <div class="slot-price">FREE</div>
+            </div>
+          </div>
+
+          <div style="padding:16px;">
+            <button class="btn-primary" onclick="showScreen('address')">Continue →</button>
+          </div>
+        </div>
+
+        <!-- ===== ADDRESS ===== -->
+        <div id="address" class="screen">
+          <div class="top-bar">
+            <button class="back-btn" onclick="showScreen('slot')"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Delivery Address</button>
+          </div>
+
+          <div class="address-card selected">
+            <div class="address-icon selected">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-width="2"/></svg>
+            </div>
+            <div class="address-info" style="flex:1;">
+              <strong>Home 🏠</strong>
+              <p>12, 4th Cross Street, Adyar, Chennai - 600 020, Tamil Nadu</p>
+            </div>
+            <div style="width:20px;height:20px;border-radius:50%;background:var(--green);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;">✓</div>
+          </div>
+
+          <div class="address-card" onclick="this.classList.add('selected')">
+            <div class="address-icon">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="14" rx="2" stroke-width="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" stroke-width="2"/></svg>
+            </div>
+            <div class="address-info" style="flex:1;">
+              <strong>Office 🏢</strong>
+              <p>No. 5, Rajiv Gandhi Salai, Perungudi, Chennai - 600 096</p>
+            </div>
+            <div style="width:20px;height:20px;border-radius:50%;border:2px solid var(--gray-border);"></div>
+          </div>
+
+          <button class="add-address-btn">
+            <div style="width:36px;height:36px;border-radius:10px;background:var(--green-light);display:flex;align-items:center;justify-content:center;color:var(--green-dark);font-size:20px;font-weight:700;">+</div>
+            <span>Add New Address</span>
+          </button>
+
+          <!-- Map Preview -->
+          <div style="margin:16px;height:120px;background:linear-gradient(135deg,#d5e8d4,#c8e6c9);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--gray-dark);position:relative;overflow:hidden;">
+            <div style="font-size:32px;position:absolute;">📍</div>
+            <div style="margin-top:50px;font-size:11px;color:var(--gray);">Map Preview</div>
+          </div>
+
+          <div style="padding:0 16px 24px;">
+            <button class="btn-primary" onclick="showScreen('payment')">Continue to Payment →</button>
+          </div>
+        </div>
+
+        <!-- ===== PAYMENT ===== -->
+        <div id="payment" class="screen">
+          <div class="top-bar">
+            <button class="back-btn" onclick="showScreen('address')"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Payment</button>
+          </div>
+
+          <div style="padding:0 16px 10px;"><div style="font-size:14px;font-weight:700;color:var(--dark);">Payment Method</div></div>
+
+          <div style="border:1px solid var(--gray-border);border-radius:16px;margin:0 16px;overflow:hidden;">
+            <div class="payment-method selected">
+              <div class="pay-icon">🏦</div>
+              <div class="pay-info"><strong>UPI Payment</strong><span>Google Pay · PhonePe · Paytm</span></div>
+              <div class="pay-check selected"></div>
+            </div>
+            <div class="payment-method">
+              <div class="pay-icon">💳</div>
+              <div class="pay-info"><strong>Credit / Debit Card</strong><span>Visa, Mastercard, RuPay</span></div>
+              <div class="pay-check"></div>
+            </div>
+            <div class="payment-method">
+              <div class="pay-icon">🏛️</div>
+              <div class="pay-info"><strong>Net Banking</strong><span>All major banks</span></div>
+              <div class="pay-check"></div>
+            </div>
+            <div class="payment-method">
+              <div class="pay-icon">💵</div>
+              <div class="pay-info"><strong>Cash on Delivery</strong><span>Pay when delivered</span></div>
+              <div class="pay-check"></div>
+            </div>
+          </div>
+
+          <div style="padding:16px 16px 8px;font-size:14px;font-weight:700;color:var(--dark);">Promo / Gift Code</div>
+          <div class="promo-input">
+            <input type="text" placeholder="Enter promo code" value="FRESH50">
+            <button>Apply</button>
+          </div>
+          <div style="margin:8px 16px;background:var(--green-light);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--green-dark);">✅ FRESH50 applied — You save ₹50 extra!</div>
+
+          <div class="cart-summary" style="margin-top:8px;">
+            <div class="summary-row"><span>Cart Total</span><span>₹463</span></div>
+            <div class="summary-row"><span>Discount</span><span style="color:var(--green);">−₹150</span></div>
+            <div class="summary-row"><span>Promo (FRESH50)</span><span style="color:var(--green);">−₹50</span></div>
+            <div class="summary-row"><span>Delivery</span><span style="color:var(--green);">FREE</span></div>
+            <div class="summary-row"><span>Taxes</span><span>₹15</span></div>
+            <div class="summary-row total"><span>Total Payable</span><span>₹278</span></div>
+          </div>
+
+          <div style="padding:0 16px 24px;">
+            <button class="btn-primary" onclick="showScreen('confirm')">Pay ₹278 →</button>
+          </div>
+        </div>
+
+        <!-- ===== ORDER CONFIRMATION ===== -->
+        <div id="confirm" class="screen">
+          <div class="confirm-screen">
+            <div class="confirm-icon">✅</div>
+            <h2>Order Placed!</h2>
+            <p>Your order has been confirmed and will be delivered as per the selected slot. We'll send you updates via SMS.</p>
+            <div class="order-id">Order ID: <span>#FM20240316842</span></div>
+            <div class="confirm-slot-card">
+              <h4>🌆 Your Delivery Slot</h4>
+              <p>Today, Evening · 6:00 PM – 8:00 PM<br>Adyar, Chennai</p>
+            </div>
+            <div style="width:100%;background:var(--gray-light);border-radius:14px;padding:14px;margin-bottom:16px;">
+              <div style="font-size:12px;font-weight:700;color:var(--dark);margin-bottom:8px;">Order Summary</div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gray);"><span>🍗 Chicken Breast ×2</span><span>₹298</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-top:4px;"><span>🥦 Broccoli ×1</span><span>₹45</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-top:4px;"><span>🐟 Rohu Fish ×1</span><span>₹120</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--dark);border-top:1px solid var(--gray-border);margin-top:10px;padding-top:10px;"><span>Total Paid</span><span>₹278</span></div>
+            </div>
+            <button class="btn-primary" style="margin-bottom:10px;" onclick="showScreen('tracking')">Track My Order 📍</button>
+            <button class="btn-outline" onclick="showScreen('home')">Continue Shopping</button>
+          </div>
+        </div>
+
+        <!-- ===== ORDER TRACKING ===== -->
+        <div id="tracking" class="screen">
+          <div class="top-bar">
+            <button class="back-btn" onclick="showScreen('confirm')"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Order Tracking</button>
+          </div>
+
+          <!-- Map -->
+          <div class="tracking-map">
+            <div class="map-pin" style="top:40%;left:45%;">📍</div>
+            <div style="position:absolute;bottom:10px;right:10px;background:white;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;color:var(--dark);box-shadow:0 2px 8px rgba(0,0,0,.1);">Live Map</div>
+            <div style="position:absolute;background:rgba(46,204,113,.2);border-radius:50%;width:60px;height:60px;top:38%;left:42%;animation:pulse 2s infinite;"></div>
+          </div>
+          <style>@keyframes pulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.2;transform:scale(1.5)}}</style>
+
+          <div class="tracking-body">
+            <div class="rider-card">
+              <div class="rider-avatar">R</div>
+              <div class="rider-info">
+                <strong>Rajan Kumar</strong>
+                <span>⭐ 4.9 · Delivery Partner</span>
+              </div>
+              <div class="rider-actions">
+                <div class="icon-btn">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4a2 2 0 0 1 1.99-2.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke-width="2"/></svg>
+                </div>
+                <div class="icon-btn">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-width="2"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:var(--gray-light);border-radius:12px;padding:12px 14px;margin-bottom:16px;">
+              <div style="font-size:12px;color:var(--gray);">Estimated Arrival</div>
+              <div style="font-size:18px;font-weight:800;color:var(--dark);">6:45 PM <span style="font-size:13px;font-weight:400;color:var(--gray);">· ~12 min away</span></div>
+            </div>
+
+            <div class="progress-steps">
+              <div class="step">
+                <div class="step-dot done"></div>
+                <div class="step-info"><strong>Order Placed</strong><span>3:20 PM · Confirmed</span></div>
+              </div>
+              <div class="step">
+                <div class="step-dot done"></div>
+                <div class="step-info"><strong>Order Packed</strong><span>5:10 PM · Ready for pickup</span></div>
+              </div>
+              <div class="step">
+                <div class="step-dot active"></div>
+                <div class="step-info"><strong>Out for Delivery</strong><span>Now · Rajan is on the way</span></div>
+              </div>
+              <div class="step">
+                <div class="step-dot"></div>
+                <div class="step-info"><strong>Delivered</strong><span>Expected 6:45 PM</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== ORDER HISTORY ===== -->
+        <div id="history" class="screen">
+          <div class="top-bar">
+            <div class="flex-between">
+              <div class="screen-title">My Orders</div>
+              <button style="background:none;border:none;color:var(--green);font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;cursor:pointer;">Filter</button>
+            </div>
+          </div>
+
+          <div class="order-hist-card">
+            <div class="order-hist-header"><div><div class="order-num">#FM20240316842</div><div class="order-date">Today · 6:00–8:00 PM</div></div><span class="status-tag pending">Pending</span></div>
+            <div class="order-hist-items">
+              <span class="order-hist-emoji">🍗</span><span class="order-hist-emoji">🥦</span><span class="order-hist-emoji">🐟</span>
+              <div class="order-hist-info" style="margin-left:8px;"><strong>3 items</strong><span>Chicken, Broccoli, Fish</span></div>
+              <div><div class="order-hist-price">₹278</div><button class="reorder-btn" style="margin-top:4px;">Track</button></div>
+            </div>
+          </div>
+
+          <div class="order-hist-card">
+            <div class="order-hist-header"><div><div class="order-num">#FM20240314721</div><div class="order-date">14 Mar · Delivered 7:30 AM</div></div><span class="status-tag delivered">Delivered</span></div>
+            <div class="order-hist-items">
+              <span class="order-hist-emoji">🥩</span><span class="order-hist-emoji">🍅</span>
+              <div class="order-hist-info" style="margin-left:8px;"><strong>5 items</strong><span>Beef, Tomatoes +3</span></div>
+              <div><div class="order-hist-price">₹520</div><button class="reorder-btn" style="margin-top:4px;" onclick="showScreen('cart')">Reorder</button></div>
+            </div>
+          </div>
+
+          <div class="order-hist-card">
+            <div class="order-hist-header"><div><div class="order-num">#FM20240310650</div><div class="order-date">10 Mar · Delivered 7:00 PM</div></div><span class="status-tag delivered">Delivered</span></div>
+            <div class="order-hist-items">
+              <span class="order-hist-emoji">🍗</span><span class="order-hist-emoji">🥕</span><span class="order-hist-emoji">🥚</span>
+              <div class="order-hist-info" style="margin-left:8px;"><strong>7 items</strong><span>Chicken, Carrots +5</span></div>
+              <div><div class="order-hist-price">₹380</div><button class="reorder-btn" style="margin-top:4px;" onclick="showScreen('cart')">Reorder</button></div>
+            </div>
+          </div>
+
+          <div class="order-hist-card">
+            <div class="order-hist-header"><div><div class="order-num">#FM20240308530</div><div class="order-date">8 Mar · Cancelled</div></div><span class="status-tag cancelled">Cancelled</span></div>
+            <div class="order-hist-items">
+              <span class="order-hist-emoji">🐟</span>
+              <div class="order-hist-info" style="margin-left:8px;"><strong>2 items</strong><span>Fish, Veggies</span></div>
+              <div><div class="order-hist-price">₹190</div><button class="reorder-btn" style="margin-top:4px;" onclick="showScreen('cart')">Reorder</button></div>
+            </div>
+          </div>
+
+          <div class="bottom-nav">
+            <button class="nav-item" onclick="showScreen('home')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-width="2"/><polyline points="9 22 9 12 15 12 15 22" stroke-width="2"/></svg></div><span>Home</span></button>
+            <button class="nav-item" onclick="showScreen('category')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg></div><span>Explore</span></button>
+            <button class="nav-item" onclick="showScreen('cart')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="21" r="1" stroke-width="2"/><circle cx="20" cy="21" r="1" stroke-width="2"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" stroke-width="2"/></svg><span class="badge">3</span></div><span>Cart</span></button>
+            <button class="nav-item active" onclick="showScreen('history')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-width="2"/><polyline points="14 2 14 8 20 8" stroke-width="2"/></svg></div><span>Orders</span></button>
+            <button class="nav-item" onclick="showScreen('profile')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-width="2"/><circle cx="12" cy="7" r="4" stroke-width="2"/></svg></div><span>Profile</span></button>
+          </div>
+        </div>
+
+        <!-- ===== FAVORITES ===== -->
+        <div id="favorites" class="screen">
+          <div class="top-bar"><div class="screen-title">My Favourites ❤️</div></div>
+          <div class="products-grid">
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img red-bg">🍗</div>
+              <div class="product-info"><div class="product-name">Chicken Breast</div><div class="product-qty-label">500g · Boneless</div><div class="product-footer"><div class="product-price">₹149</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img blue-bg">🐟</div>
+              <div class="product-info"><div class="product-name">Rohu Fish</div><div class="product-qty-label">500g · Cleaned</div><div class="product-footer"><div class="product-price">₹120</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img green-bg">🥦</div>
+              <div class="product-info"><div class="product-name">Broccoli</div><div class="product-qty-label">500g</div><div class="product-footer"><div class="product-price">₹45</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+            <div class="product-card" onclick="showScreen('product')">
+              <div class="product-img" style="background:#fde8d8;">🥩</div>
+              <div class="product-info"><div class="product-name">Beef Steak</div><div class="product-qty-label">500g · Cut</div><div class="product-footer"><div class="product-price">₹380</div><button class="add-btn" onclick="event.stopPropagation();addToCart(this)">+</button></div></div>
+            </div>
+          </div>
+          <div style="padding:16px;"><button class="btn-primary" onclick="showScreen('cart')">Add All to Cart 🛒</button></div>
+
+          <div class="bottom-nav">
+            <button class="nav-item" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-width="2"/><polyline points="9 22 9 12 15 12 15 22" stroke-width="2"/></svg><span>Home</span></button>
+            <button class="nav-item" onclick="showScreen('category')"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg><span>Explore</span></button>
+            <button class="nav-item" onclick="showScreen('cart')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="21" r="1" stroke-width="2"/><circle cx="20" cy="21" r="1" stroke-width="2"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" stroke-width="2"/></svg><span class="badge">3</span></div><span>Cart</span></button>
+            <button class="nav-item active" onclick="showScreen('favorites')"><svg viewBox="0 0 24 24" fill="none" stroke="#2ECC71"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-width="2" fill="#EAFAF1"/></svg><span style="color:var(--green);">Fav</span></button>
+            <button class="nav-item" onclick="showScreen('profile')"><svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-width="2"/><circle cx="12" cy="7" r="4" stroke-width="2"/></svg><span>Profile</span></button>
+          </div>
+        </div>
+
+        <!-- ===== PROFILE ===== -->
+        <div id="profile" class="screen">
+          <div class="profile-header">
+            <div class="avatar">RK</div>
+            <div class="profile-name">Ramesh Kumar</div>
+            <div class="profile-phone">+91 98765 43210 · Adyar, Chennai</div>
+          </div>
+          <div class="profile-stats">
+            <div class="stat-item"><strong>24</strong><span>Orders</span></div>
+            <div class="stat-item"><strong>12</strong><span>Favs</span></div>
+            <div class="stat-item"><strong>₹4.2k</strong><span>Saved</span></div>
+            <div class="stat-item"><strong>⭐4.8</strong><span>Rating</span></div>
+          </div>
+
+          <div style="border:1px solid var(--gray-border);border-radius:16px;margin:0 16px 12px;overflow:hidden;">
+            <div class="menu-item" onclick="showScreen('history')">
+              <div class="menu-icon" style="background:#EAFAF1;"><span style="font-size:18px;">📦</span></div>
+              <strong>My Orders</strong>
+              <svg viewBox="0 0 24 24" fill="none" class="chevron"><path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="menu-item" onclick="showScreen('favorites')">
+              <div class="menu-icon" style="background:#FDEDEC;"><span style="font-size:18px;">❤️</span></div>
+              <strong>Favourites</strong>
+              <svg viewBox="0 0 24 24" fill="none" class="chevron"><path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="menu-item" onclick="showScreen('address')">
+              <div class="menu-icon" style="background:#e8f4fd;"><span style="font-size:18px;">📍</span></div>
+              <strong>Saved Addresses</strong>
+              <svg viewBox="0 0 24 24" fill="none" class="chevron"><path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="menu-item" onclick="showScreen('notifs')">
+              <div class="menu-icon" style="background:#fdf9e3;"><span style="font-size:18px;">🔔</span></div>
+              <strong>Notifications</strong>
+              <svg viewBox="0 0 24 24" fill="none" class="chevron"><path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--gray-border);border-radius:16px;margin:0 16px 12px;overflow:hidden;">
+            <div class="menu-item">
+              <div class="menu-icon" style="background:#EAFAF1;"><span style="font-size:18px;">💰</span></div>
+              <strong>Wallet &amp; Offers</strong>
+              <svg viewBox="0 0 24 24" fill="none" class="chevron"><path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="menu-item">
+              <div class="menu-icon" style="background:#f4ecf7;"><span style="font-size:18px;">⚙️</span></div>
+              <strong>Settings</strong>
+              <svg viewBox="0 0 24 24" fill="none" class="chevron"><path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="menu-item">
+              <div class="menu-icon" style="background:#FDEDEC;"><span style="font-size:18px;">🚪</span></div>
+              <strong style="color:var(--red);">Logout</strong>
+              <svg viewBox="0 0 24 24" fill="none" class="chevron"><path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+
+          <div class="bottom-nav">
+            <button class="nav-item" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-width="2"/><polyline points="9 22 9 12 15 12 15 22" stroke-width="2"/></svg><span>Home</span></button>
+            <button class="nav-item" onclick="showScreen('category')"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg><span>Explore</span></button>
+            <button class="nav-item" onclick="showScreen('cart')"><div class="nav-icon-wrapper"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="21" r="1" stroke-width="2"/><circle cx="20" cy="21" r="1" stroke-width="2"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" stroke-width="2"/></svg><span class="badge">3</span></div><span>Cart</span></button>
+            <button class="nav-item" onclick="showScreen('favorites')"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-width="2"/></svg><span>Fav</span></button>
+            <button class="nav-item active" onclick="showScreen('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="#2ECC71"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-width="2"/><circle cx="12" cy="7" r="4" stroke-width="2"/></svg><span style="color:var(--green);">Profile</span></button>
+          </div>
+        </div>
+
+        <!-- ===== NOTIFICATIONS ===== -->
+        <div id="notifs" class="screen">
+          <div class="top-bar">
+            <div class="flex-between">
+              <button class="back-btn" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Notifications</button>
+              <button style="background:none;border:none;color:var(--green);font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;cursor:pointer;">Mark all read</button>
+            </div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-icon green">🚴</div>
+            <div class="notif-content" style="flex:1;"><strong>Order Out for Delivery!</strong><p>Your order #FM20240316842 is on its way. Estimated arrival: 6:45 PM</p><div class="notif-time">2 minutes ago</div></div>
+            <div class="unread-dot"></div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-icon red">🔥</div>
+            <div class="notif-content" style="flex:1;"><strong>Flash Sale! 50% OFF Chicken</strong><p>Today only — order now before stocks run out!</p><div class="notif-time">1 hour ago</div></div>
+            <div class="unread-dot"></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon green">✅</div>
+            <div class="notif-content" style="flex:1;"><strong>Order Delivered Successfully</strong><p>Your order #FM20240314721 was delivered. How was the quality? Rate now.</p><div class="notif-time">2 days ago</div></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon blue">💳</div>
+            <div class="notif-content" style="flex:1;"><strong>Payment Confirmed</strong><p>₹520 paid via UPI for order #FM20240314721</p><div class="notif-time">2 days ago</div></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon orange">🎁</div>
+            <div class="notif-content" style="flex:1;"><strong>New Promo Code!</strong><p>Use FRESH50 to get ₹50 off your next order above ₹300</p><div class="notif-time">3 days ago</div></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon green">🌿</div>
+            <div class="notif-content" style="flex:1;"><strong>Fresh Stock Alert</strong><p>Country chicken is back in stock! Grab it while it lasts.</p><div class="notif-time">5 days ago</div></div>
+          </div>
+        </div>
+
+      </div><!-- end phone-screen -->
+    </div><!-- end phone-frame -->
+  </div><!-- end phone-container -->
+
+  <!-- ===== ADMIN DASHBOARD ===== -->
+  <div class="admin-wrapper">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="font-size:24px;font-weight:900;color:var(--dark);">⚙️ Admin Dashboard</div>
+      <div style="background:var(--green-light);color:var(--green-dark);font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px;">FreshMart HQ</div>
+    </div>
+
+    <div class="admin-panel">
+      <div class="admin-sidebar">
+        <div class="admin-nav-item active" onclick="showAdmin('dash',this)">📊 Dashboard</div>
+        <div class="admin-nav-item" onclick="showAdmin('orders',this)">📦 Orders</div>
+        <div class="admin-nav-item" onclick="showAdmin('products',this)">🛒 Products</div>
+        <div class="admin-nav-item" onclick="showAdmin('report',this)">📋 Qty Report</div>
+      </div>
+
+      <div class="admin-content">
+
+        <!-- DASHBOARD -->
+        <div class="admin-page active" id="admin-dash">
+          <div class="admin-title">Today's Overview</div>
+          <div class="admin-subtitle">Monday, 16 March 2026 · Chennai Zone</div>
+
+          <div class="stats-grid">
+            <div class="stat-card green">
+              <div class="stat-icon">📦</div>
+              <div class="stat-val">142</div>
+              <div class="stat-lbl">Total Orders</div>
+              <div class="stat-chg">↑ 18% from yesterday</div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon">⏳</div>
+              <div class="stat-val">38</div>
+              <div class="stat-lbl">Pending</div>
+              <div class="stat-chg">↓ 5% from yesterday</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-icon">💰</div>
+              <div class="stat-val">₹42k</div>
+              <div class="stat-lbl">Revenue</div>
+              <div class="stat-chg">↑ 22% from yesterday</div>
+            </div>
+            <div class="stat-card orange">
+              <div class="stat-icon">⭐</div>
+              <div class="stat-val">4.8</div>
+              <div class="stat-lbl">Avg Rating</div>
+              <div class="stat-chg">→ Stable</div>
+            </div>
+          </div>
+
+          <div class="chart-row">
+            <div class="chart-box">
+              <h4>Orders This Week</h4>
+              <div class="bar-chart">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                  <div class="bar" style="height:60%;background:var(--green);"></div>
+                  <div class="bar-label">Mon</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                  <div class="bar" style="height:80%;background:var(--green);"></div>
+                  <div class="bar-label">Tue</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                  <div class="bar" style="height:50%;background:var(--green);"></div>
+                  <div class="bar-label">Wed</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                  <div class="bar" style="height:90%;background:var(--green);"></div>
+                  <div class="bar-label">Thu</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                  <div class="bar" style="height:70%;background:var(--green);"></div>
+                  <div class="bar-label">Fri</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                  <div class="bar" style="height:95%;background:var(--green);opacity:1;"></div>
+                  <div class="bar-label">Sat</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                  <div class="bar accent" style="height:40%;"></div>
+                  <div class="bar-label">Sun</div>
+                </div>
+              </div>
+            </div>
+            <div class="chart-box">
+              <h4>Category Split</h4>
+              <div class="donut-chart">
+                <div class="donut"></div>
+                <div class="legend">
+                  <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div>Veggies 45%</div>
+                  <div class="legend-item"><div class="legend-dot" style="background:var(--red);"></div>Chicken 25%</div>
+                  <div class="legend-item"><div class="legend-dot" style="background:var(--blue);"></div>Fish 15%</div>
+                  <div class="legend-item"><div class="legend-dot" style="background:var(--orange);"></div>Others 15%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Orders -->
+          <div style="border:1px solid var(--gray-border);border-radius:14px;overflow:hidden;">
+            <div style="padding:12px 14px;background:var(--gray-light);font-size:13px;font-weight:700;color:var(--dark);">Recent Orders</div>
+            <table>
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Slot</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>#FM842</td><td>Ramesh K.</td><td>🍗🥦🐟</td><td>6–8 PM</td><td>₹278</td><td><span class="tbl-badge pending">Pending</span></td></tr>
+                <tr><td>#FM841</td><td>Priya S.</td><td>🥦🍅🧄</td><td>7–9 AM</td><td>₹145</td><td><span class="tbl-badge processing">Packing</span></td></tr>
+                <tr><td>#FM840</td><td>Arjun M.</td><td>🥩🧅</td><td>6–8 PM</td><td>₹420</td><td><span class="tbl-badge delivered">Delivered</span></td></tr>
+                <tr><td>#FM839</td><td>Lakshmi R.</td><td>🍗🥕</td><td>8–10 AM</td><td>₹190</td><td><span class="tbl-badge delivered">Delivered</span></td></tr>
+                <tr><td>#FM838</td><td>Suresh P.</td><td>🐟🥦🍅</td><td>6–8 PM</td><td>₹220</td><td><span class="tbl-badge cancelled">Cancelled</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ORDERS PAGE -->
+        <div class="admin-page" id="admin-orders">
+          <div class="admin-title">Orders Management</div>
+          <div class="admin-subtitle">All orders for today</div>
+
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+            <button class="admin-btn">All (142)</button>
+            <button class="admin-btn outline">Pending (38)</button>
+            <button class="admin-btn outline">Packing (24)</button>
+            <button class="admin-btn outline">Out (18)</button>
+            <button class="admin-btn outline">Done (62)</button>
+          </div>
+
+          <div class="admin-search">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="text" placeholder="Search by order ID, customer name...">
+          </div>
+
+          <div style="border:1px solid var(--gray-border);border-radius:14px;overflow:auto;">
+            <table style="min-width:600px;">
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Address</th><th>Slot</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td><strong>#FM842</strong></td><td>Ramesh Kumar<br><span style="font-size:10px;color:var(--gray);">+91 98765 43210</span></td><td>🍗×2 🥦×1 🐟×1</td><td style="font-size:11px;">Adyar, 600020</td><td>Eve 6–8 PM</td><td><strong>₹278</strong></td><td><span class="tbl-badge pending">Pending</span></td><td><button class="admin-btn" style="font-size:10px;padding:5px 10px;">Pack</button></td></tr>
+                <tr><td><strong>#FM841</strong></td><td>Priya S.<br><span style="font-size:10px;color:var(--gray);">+91 87654 32109</span></td><td>🥦×2 🍅×3 🧄×1</td><td style="font-size:11px;">T.Nagar, 600017</td><td>Morn 7–9 AM</td><td><strong>₹145</strong></td><td><span class="tbl-badge processing">Packing</span></td><td><button class="admin-btn" style="font-size:10px;padding:5px 10px;">Ship</button></td></tr>
+                <tr><td><strong>#FM840</strong></td><td>Arjun M.<br><span style="font-size:10px;color:var(--gray);">+91 76543 21098</span></td><td>🥩×1 🧅×2</td><td style="font-size:11px;">Velachery, 600042</td><td>Eve 6–8 PM</td><td><strong>₹420</strong></td><td><span class="tbl-badge delivered">Delivered</span></td><td><button class="admin-btn outline" style="font-size:10px;padding:5px 10px;">View</button></td></tr>
+                <tr><td><strong>#FM839</strong></td><td>Lakshmi R.<br><span style="font-size:10px;color:var(--gray);">+91 65432 10987</span></td><td>🍗×1 🥕×2</td><td style="font-size:11px;">Mylapore, 600004</td><td>Morn 8–10 AM</td><td><strong>₹190</strong></td><td><span class="tbl-badge delivered">Delivered</span></td><td><button class="admin-btn outline" style="font-size:10px;padding:5px 10px;">View</button></td></tr>
+                <tr><td><strong>#FM838</strong></td><td>Suresh P.</td><td>🐟×2 🥦×1 🍅×1</td><td style="font-size:11px;">Guindy, 600032</td><td>Eve 8–10 PM</td><td><strong>₹220</strong></td><td><span class="tbl-badge cancelled">Cancelled</span></td><td><button class="admin-btn danger" style="font-size:10px;padding:5px 10px;">Refund</button></td></tr>
+                <tr><td><strong>#FM837</strong></td><td>Meena V.</td><td>🥦×3 🧄×2</td><td style="font-size:11px;">Anna Nagar, 600040</td><td>Morn 6–8 AM</td><td><strong>₹88</strong></td><td><span class="tbl-badge delivered">Delivered</span></td><td><button class="admin-btn outline" style="font-size:10px;padding:5px 10px;">View</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PRODUCTS PAGE -->
+        <div class="admin-page" id="admin-products">
+          <div class="admin-title">Product Management</div>
+          <div class="admin-subtitle">Manage inventory and pricing</div>
+          <div class="admin-actions">
+            <button class="admin-btn">+ Add Product</button>
+            <button class="admin-btn outline">Export CSV</button>
+          </div>
+          <div class="admin-search">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="text" placeholder="Search products...">
+          </div>
+          <div class="product-grid-admin">
+            <div class="prod-admin-card">
+              <div class="prod-admin-img" style="background:var(--red-light);">🍗</div>
+              <div class="prod-admin-body"><strong>Chicken Breast</strong><span>₹149 / 500g</span></div>
+              <div class="prod-admin-footer"><span class="stock-badge in">In Stock</span><button style="background:none;border:none;font-size:12px;color:var(--green);font-weight:700;cursor:pointer;">Edit</button></div>
+            </div>
+            <div class="prod-admin-card">
+              <div class="prod-admin-img" style="background:#e8f4fd;">🐟</div>
+              <div class="prod-admin-body"><strong>Rohu Fish</strong><span>₹120 / 500g</span></div>
+              <div class="prod-admin-footer"><span class="stock-badge in">In Stock</span><button style="background:none;border:none;font-size:12px;color:var(--green);font-weight:700;cursor:pointer;">Edit</button></div>
+            </div>
+            <div class="prod-admin-card">
+              <div class="prod-admin-img" style="background:#fde8d8;">🥩</div>
+              <div class="prod-admin-body"><strong>Beef Steak</strong><span>₹380 / 500g</span></div>
+              <div class="prod-admin-footer"><span class="stock-badge low">Low Stock</span><button style="background:none;border:none;font-size:12px;color:var(--green);font-weight:700;cursor:pointer;">Edit</button></div>
+            </div>
+            <div class="prod-admin-card">
+              <div class="prod-admin-img" style="background:var(--green-light);">🥦</div>
+              <div class="prod-admin-body"><strong>Broccoli</strong><span>₹45 / 500g</span></div>
+              <div class="prod-admin-footer"><span class="stock-badge in">In Stock</span><button style="background:none;border:none;font-size:12px;color:var(--green);font-weight:700;cursor:pointer;">Edit</button></div>
+            </div>
+            <div class="prod-admin-card">
+              <div class="prod-admin-img" style="background:#fff3e0;">🍅</div>
+              <div class="prod-admin-body"><strong>Tomatoes</strong><span>₹38 / 1kg</span></div>
+              <div class="prod-admin-footer"><span class="stock-badge in">In Stock</span><button style="background:none;border:none;font-size:12px;color:var(--green);font-weight:700;cursor:pointer;">Edit</button></div>
+            </div>
+            <div class="prod-admin-card">
+              <div class="prod-admin-img" style="background:#e8f4fd;">🥕</div>
+              <div class="prod-admin-body"><strong>Carrots</strong><span>₹28 / 500g</span></div>
+              <div class="prod-admin-footer"><span class="stock-badge out">Out of Stock</span><button style="background:none;border:none;font-size:12px;color:var(--green);font-weight:700;cursor:pointer;">Edit</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUANTITY REPORT -->
+        <div class="admin-page" id="admin-report">
+          <div class="admin-title">Daily Quantity Report</div>
+          <div class="admin-subtitle">Total items needed today based on all confirmed orders</div>
+
+          <div class="report-summary-pills">
+            <div class="summary-pill"><strong>142</strong><span>Total Orders</span></div>
+            <div class="summary-pill"><strong>68</strong><span>Evening Slots</span></div>
+            <div class="summary-pill"><strong>74</strong><span>Morning Slots</span></div>
+            <div class="summary-pill" style="background:var(--green-light);"><strong>₹42,380</strong><span>Total Revenue</span></div>
+          </div>
+
+          <!-- Vegetables Report -->
+          <div class="report-box" style="margin-top:20px;">
+            <div class="report-header">
+              <h4>🥦 Vegetables Required Today</h4>
+              <span>8 varieties</span>
+            </div>
+            <div class="report-body">
+              <div class="report-item">
+                <div class="report-emoji">🥦</div>
+                <div class="report-item-info"><strong>Broccoli</strong><span>Ordered by 32 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:85%;"></div></div></div>
+                <div class="report-qty"><strong>16 kg</strong><span>~32 packs</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🍅</div>
+                <div class="report-item-info"><strong>Tomatoes</strong><span>Ordered by 54 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:100%;background:var(--red);"></div></div></div>
+                <div class="report-qty"><strong>54 kg</strong><span>~54 packs</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🥕</div>
+                <div class="report-item-info"><strong>Carrots</strong><span>Ordered by 28 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:70%;"></div></div></div>
+                <div class="report-qty"><strong>14 kg</strong><span>~28 packs</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🧅</div>
+                <div class="report-item-info"><strong>Onions</strong><span>Ordered by 61 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:95%;background:var(--orange);"></div></div></div>
+                <div class="report-qty"><strong>61 kg</strong><span>~61 packs</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🧄</div>
+                <div class="report-item-info"><strong>Garlic</strong><span>Ordered by 38 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:60%;"></div></div></div>
+                <div class="report-qty"><strong>9.5 kg</strong><span>~38 packs</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meat Report -->
+          <div class="report-box">
+            <div class="report-header" style="background:linear-gradient(135deg,#E74C3C,#c0392b);">
+              <h4>🍗 Meat & Seafood Required Today</h4>
+              <span>5 varieties</span>
+            </div>
+            <div class="report-body">
+              <div class="report-item">
+                <div class="report-emoji">🍗</div>
+                <div class="report-item-info"><strong>Chicken Breast</strong><span>Ordered by 48 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:100%;background:var(--red);"></div></div></div>
+                <div class="report-qty"><strong>24 kg</strong><span>~48 packs</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🍖</div>
+                <div class="report-item-info"><strong>Chicken Legs</strong><span>Ordered by 31 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:65%;background:var(--red);"></div></div></div>
+                <div class="report-qty"><strong>15.5 kg</strong><span>~31 packs</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🐟</div>
+                <div class="report-item-info"><strong>Rohu Fish</strong><span>Ordered by 24 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:50%;background:var(--blue);"></div></div></div>
+                <div class="report-qty"><strong>12 kg</strong><span>~24 packs</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🥩</div>
+                <div class="report-item-info"><strong>Beef (Mutton)</strong><span>Ordered by 18 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:38%;background:#8e44ad;"></div></div></div>
+                <div class="report-qty"><strong>9 kg</strong><span>~18 packs</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🫀</div>
+                <div class="report-item-info"><strong>Country Chicken</strong><span>Ordered by 12 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:25%;background:var(--orange);"></div></div></div>
+                <div class="report-qty"><strong>6 kg</strong><span>~12 packs</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grocery Report -->
+          <div class="report-box">
+            <div class="report-header" style="background:linear-gradient(135deg,#3498DB,#2980B9);">
+              <h4>🥛 Grocery & Others Required</h4>
+              <span>Multiple SKUs</span>
+            </div>
+            <div class="report-body">
+              <div class="report-item">
+                <div class="report-emoji">🥚</div>
+                <div class="report-item-info"><strong>Eggs (Farm)</strong><span>Ordered by 42 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:88%;background:var(--blue);"></div></div></div>
+                <div class="report-qty"><strong>504 pcs</strong><span>42 trays ×12</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🥛</div>
+                <div class="report-item-info"><strong>Fresh Milk</strong><span>Ordered by 35 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:73%;background:var(--blue);"></div></div></div>
+                <div class="report-qty"><strong>70 L</strong><span>35×2L packs</span></div>
+              </div>
+              <div class="report-item">
+                <div class="report-emoji">🫚</div>
+                <div class="report-item-info"><strong>Cooking Oil</strong><span>Ordered by 20 customers</span><div class="report-bar"><div class="report-bar-fill" style="width:42%;background:var(--orange);"></div></div></div>
+                <div class="report-qty"><strong>20 bottles</strong><span>1L each</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end report page -->
+
+      </div><!-- end admin-content -->
+    </div><!-- end admin-panel -->
+  </div><!-- end admin-wrapper -->
+
+</div><!-- end app-wrapper -->
+
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) { el.classList.add('active'); el.scrollTop = 0; }
+  document.querySelectorAll('.screen-tab').forEach((t, i) => {
+    const ids = ['splash','onboard1','login','signup','otp','home','category','product','cart','slot','address','payment','confirm','tracking','history','favorites','profile','notifs'];
+    t.classList.toggle('active', ids[i] === id);
+  });
+}
+
+function showAdmin(page, el) {
+  document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+  document.getElementById('admin-' + page).classList.add('active');
+  document.querySelectorAll('.admin-nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function addToCart(btn) {
+  btn.textContent = '✓';
+  btn.style.background = '#27AE60';
+  setTimeout(() => {
+    btn.innerHTML = '<span class="qty-ctrl" style="gap:4px;background:transparent;"><button onclick="event.stopPropagation()" style="background:rgba(255,255,255,.3);border:none;color:#fff;width:20px;height:20px;border-radius:5px;font-weight:800;cursor:pointer;">−</button><span style="font-size:11px;color:#fff;font-weight:800;">1</span><button onclick="event.stopPropagation()" style="background:rgba(255,255,255,.3);border:none;color:#fff;width:20px;height:20px;border-radius:5px;font-weight:800;cursor:pointer;">+</button></span>';
+    btn.style.width = 'auto';
+    btn.style.borderRadius = '10px';
+    btn.style.padding = '2px 4px';
+  }, 800);
+}
+
+function selectSlot(el) {
+  document.querySelectorAll('.slot-option').forEach(o => {
+    o.classList.remove('selected');
+    const r = o.querySelector('.slot-radio');
+    if (r) { r.classList.remove('selected'); }
+  });
+  el.classList.add('selected');
+  const radio = el.querySelector('.slot-radio');
+  if (radio) radio.classList.add('selected');
+}
+
+// Countdown timer
+function updateTimer() {
+  const el = document.getElementById('timer');
+  if (!el) return;
+  const parts = el.textContent.split(':').map(Number);
+  let [h, m, s] = parts;
+  s--;
+  if (s < 0) { s = 59; m--; }
+  if (m < 0) { m = 59; h--; }
+  if (h < 0) { h = 0; m = 0; s = 0; }
+  el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+setInterval(updateTimer, 1000);
+
+// Auto-advance splash after 2.5s
+setTimeout(() => showScreen('onboard1'), 2500);
+</script>
+</body>
+</html>
